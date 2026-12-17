@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QarjyFlow</string>
+
+    <!-- Навигация -->
+    <string name="nav_home">Басты</string>
+    <string name="nav_analytics">Аналитика</string>
+    <string name="nav_rates">Бағам</string>
+
+    <!-- Басты экран -->
+    <string name="balance">Баланс</string>
+    <string name="income">Кіріс</string>
+    <string name="expense">Шығыс</string>
+    <string name="main_currency">Негізгі валюта</string>
+    <string name="add_transaction">Операция қосу</string>
+    <string name="delete">Жою</string>
+    <string name="deleted">Операция жойылды</string>
+    <string name="undo">Қайтару</string>
+    <string name="empty_transactions_title">Әзірге операция жоқ</string>
+    <string name="empty_transactions_text">Алғашқы кірісіңізді не шығысыңызды «+» батырмасымен қосыңыз.</string>
+    <string name="skipped_warning">%1$d операцияның бағамы жоқ, олар балансқа кірмеді. Интернетке қосылып, бағамды жаңартыңыз.</string>
+    <string name="recent_operations">Операциялар</string>
+
+    <!-- Қосу экраны -->
+    <string name="amount">Сома</string>
+    <string name="amount_error">Сома 0-ден үлкен сан болуы керек</string>
+    <string name="currency">Валюта</string>
+    <string name="category">Санат</string>
+    <string name="note">Ескертпе (міндетті емес)</string>
+    <string name="save">Сақтау</string>
+    <string name="back">Артқа</string>
+
+    <!-- Бағам экраны -->
+    <string name="rates_title">Валюта бағамы</string>
+    <string name="refresh">Жаңарту</string>
+    <string name="retry">Қайталау</string>
+    <string name="search_currency">Валютаны іздеу (USD, EUR…)</string>
+    <string name="updated_at">Жаңартылды: %1$s</string>
+    <string name="stale_rates">Бағам ескірген болуы мүмкін. Интернетке қосылып жаңартыңыз.</string>
+    <string name="no_search_results">Мұндай валюта табылмады</string>
+    <string name="converter">Конвертер</string>
+    <string name="swap">Ауыстыру</string>
+    <string name="from">Қайдан</string>
+    <string name="to">Қайда</string>
+    <string name="no_rate">Бағам жоқ</string>
+    <string name="rate_row">1 %1$s = %2$s</string>
+
+    <!-- Аналитика -->
+    <string name="this_month">Осы ай</string>
+    <string name="all_time">Барлық уақыт</string>
+    <string name="expenses_by_category">Санат бойынша шығыс</string>
+    <string name="operations_count">%1$d операция</string>
+    <string name="empty_analytics">Бұл кезеңде операция жоқ</string>
+    <string name="no_expenses">Бұл кезеңде шығыс жоқ</string>
+
+    <!-- Қателер -->
+    <string name="error_no_internet">Интернет жоқ. Сақталған деректер көрсетіледі.</string>
+    <string name="error_timeout">Сервер жауап бермеді (таймаут). Кейінірек қайталаңыз.</string>
+    <string name="error_server">Сервер қатесі. Кейінірек қайталаңыз.</string>
+    <string name="error_empty">Сервер бос жауап қайтарды.</string>
+    <string name="error_unknown">Белгісіз қате орын алды.</string>
+    <string name="loading">Жүктелуде…</string>
+
+    <!-- Санаттар -->
+    <string name="cat_food">Тамақ</string>
+    <string name="cat_transport">Көлік</string>
+    <string name="cat_housing">Тұрғын үй</string>
+    <string name="cat_health">Денсаулық</string>
+    <string name="cat_education">Білім</string>
+    <string name="cat_entertainment">Ойын-сауық</string>
+    <string name="cat_shopping">Сауда</string>
+    <string name="cat_other_expense">Басқа шығыс</string>
+    <string name="cat_salary">Жалақы</string>
+    <string name="cat_scholarship">Стипендия</string>
+    <string name="cat_gift">Сыйлық</string>
+    <string name="cat_other_income">Басқа кіріс</string>
+</resources>
