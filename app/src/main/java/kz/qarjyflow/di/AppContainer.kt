@@ -5,6 +5,7 @@ import kz.qarjyflow.BuildConfig
 import kz.qarjyflow.data.local.QarjyDatabase
 import kz.qarjyflow.data.remote.RatesApi
 import kz.qarjyflow.data.repository.DefaultRatesRepository
+import kz.qarjyflow.data.repository.FirstLaunchSeeder
 import kz.qarjyflow.data.repository.OfflineTransactionRepository
 import kz.qarjyflow.data.repository.PrefsSettingsRepository
 import kz.qarjyflow.data.repository.RatesRepository
@@ -61,5 +62,9 @@ class AppContainer(context: Context) {
 
     val settingsRepository: SettingsRepository by lazy {
         PrefsSettingsRepository(appContext)
+    }
+
+    val firstLaunchSeeder: FirstLaunchSeeder by lazy {
+        FirstLaunchSeeder(transactionRepository, ratesRepository, settingsRepository)
     }
 }

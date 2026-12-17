@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kz.qarjyflow.data.local.dao.RateDao
+import kz.qarjyflow.data.local.entity.RateEntity
 import kz.qarjyflow.data.mapper.toDomain
 import kz.qarjyflow.data.mapper.toEntities
 import kz.qarjyflow.data.remote.RatesApi
@@ -25,6 +26,9 @@ interface RatesRepository {
 
     /** Желіден жаңа бағам алып, Room-ға жазады. Құламайды, нәтижені қайтарады. */
     suspend fun refresh(): RefreshResult
+
+    /** Кэш бос болса, шамамен алынған бағамдарды жазады (интернетсіз алғашқы іске қосу үшін). */
+    suspend fun ensureFallbackRates(ratesPerUsd: Map<String, Double>)
 }
 
 /**
@@ -43,6 +47,12 @@ class DefaultRatesRepository(
 
     override fun observeRates(): Flow<List<CurrencyRate>> =
         dao.observeAll().map { list -> list.map { it.toDomain() } }
+
+    override suspend fun ensureFallbackRates(ratesPerUsd: Map<String, Double>) {
+        if (dao.count() > 0) return
+        // updatedAt = 0: экран бұл бағамды «ескірген» деп көрсетеді
+        dao.upsertAll(ratesPerUsd.map { (code, value) -> RateEntity(code, value, updatedAtMillis = 0L) })
+    }
 
     override suspend fun refresh(): RefreshResult = withContext(ioDispatcher) {
         try {

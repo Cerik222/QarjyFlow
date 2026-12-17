@@ -83,3 +83,45 @@ object Analytics {
             .sortedByDescending { it.total }
     }
 }
+
+/** Бір айдың қорытындысы. [month] — 0..11 (Calendar.MONTH сияқты). */
+data class MonthStat(
+    val year: Int,
+    val month: Int,
+    val income: Double,
+    val expense: Double
+) {
+    val balance: Double get() = income - expense
+}
+
+object MonthlyAnalytics {
+
+    /**
+     * Соңғы [months] айдың кірісі мен шығысы, ескісінен жаңасына қарай.
+     * Операциясы жоқ ай да тізімде болады (0 мәнімен), график тегіс шығуы үшін.
+     */
+    fun lastMonths(
+        transactions: List<Transaction>,
+        targetCurrency: String,
+        ratesPerUsd: Map<String, Double>,
+        months: Int = 6,
+        now: Long = System.currentTimeMillis()
+    ): List<MonthStat> {
+        val calendar = java.util.Calendar.getInstance()
+
+        // Әр операцияны "жыл*12 + ай" кілті бойынша топтаймыз
+        fun keyOf(millis: Long): Int {
+            calendar.timeInMillis = millis
+            return calendar.get(java.util.Calendar.YEAR) * 12 + calendar.get(java.util.Calendar.MONTH)
+        }
+
+        val byMonth: Map<Int, List<Transaction>> = transactions.groupBy { keyOf(it.dateMillis) }
+        val currentKey = keyOf(now)
+
+        return (months - 1 downTo 0).map { back ->
+            val key = currentKey - back
+            val summary = Analytics.summary(byMonth[key].orEmpty(), targetCurrency, ratesPerUsd)
+            MonthStat(year = key / 12, month = key % 12, income = summary.income, expense = summary.expense)
+        }
+    }
+}

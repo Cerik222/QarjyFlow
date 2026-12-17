@@ -11,7 +11,9 @@ import kz.qarjyflow.domain.model.Transaction
 interface TransactionRepository {
     fun observeTransactions(): Flow<List<Transaction>>
     suspend fun add(transaction: Transaction)
+    suspend fun addAll(transactions: List<Transaction>)
     suspend fun delete(id: Long)
+    suspend fun clearAll()
 }
 
 class OfflineTransactionRepository(
@@ -26,7 +28,15 @@ class OfflineTransactionRepository(
         dao.insert(transaction.toEntity())
     }
 
+    override suspend fun addAll(transactions: List<Transaction>) {
+        dao.insertAll(transactions.map { it.toEntity() })
+    }
+
     override suspend fun delete(id: Long) {
         dao.deleteById(id)
+    }
+
+    override suspend fun clearAll() {
+        dao.deleteAll()
     }
 }

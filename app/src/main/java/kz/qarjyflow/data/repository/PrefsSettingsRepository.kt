@@ -23,7 +23,14 @@ class PrefsSettingsRepository(context: Context) : SettingsRepository {
         _mainCurrency.value = code
     }
 
+    override fun isDemoSeeded(): Boolean = prefs.getBoolean(KEY_DEMO_SEEDED, false)
+
+    override fun markDemoSeeded() {
+        prefs.edit().putBoolean(KEY_DEMO_SEEDED, true).apply()
+    }
+
     private companion object {
         const val KEY_MAIN_CURRENCY = "main_currency"
+        const val KEY_DEMO_SEEDED = "demo_seeded"
     }
 }

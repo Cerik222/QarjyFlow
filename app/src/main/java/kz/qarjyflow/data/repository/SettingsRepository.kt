@@ -6,4 +6,8 @@ import kotlinx.coroutines.flow.StateFlow
 interface SettingsRepository {
     val mainCurrency: StateFlow<String>
     fun setMainCurrency(code: String)
+
+    /** Демо деректер бір рет қана қосылуы үшін белгі. */
+    fun isDemoSeeded(): Boolean
+    fun markDemoSeeded()
 }

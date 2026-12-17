@@ -30,8 +30,16 @@ class FakeTransactionRepository(initial: List<Transaction> = emptyList()) : Tran
         items.update { list -> list.filterNot { it.id == withId.id } + withId }
     }
 
+    override suspend fun addAll(transactions: List<Transaction>) {
+        transactions.forEach { add(it) }
+    }
+
     override suspend fun delete(id: Long) {
         items.update { list -> list.filterNot { it.id == id } }
+    }
+
+    override suspend fun clearAll() {
+        items.value = emptyList()
     }
 }
 
@@ -49,6 +57,10 @@ class FakeRatesRepository(
         refreshCalls++
         return nextResult
     }
+
+    override suspend fun ensureFallbackRates(ratesPerUsd: Map<String, Double>) {
+        if (rates.value.isEmpty()) rates.value = ratesPerUsd.map { (c, v) -> CurrencyRate(c, v, 0L) }
+    }
 }
 
 class FakeSettingsRepository(currency: String = "KZT") : SettingsRepository {
@@ -56,6 +68,12 @@ class FakeSettingsRepository(currency: String = "KZT") : SettingsRepository {
     override val mainCurrency: StateFlow<String> = _main.asStateFlow()
     override fun setMainCurrency(code: String) {
         _main.value = code
+    }
+
+    var demoSeeded = false
+    override fun isDemoSeeded(): Boolean = demoSeeded
+    override fun markDemoSeeded() {
+        demoSeeded = true
     }
 }
 
