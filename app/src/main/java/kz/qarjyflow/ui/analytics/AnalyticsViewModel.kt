@@ -14,6 +14,11 @@ import kz.qarjyflow.data.repository.SettingsRepository
 import kz.qarjyflow.data.repository.TransactionRepository
 import kz.qarjyflow.domain.Analytics
 import kz.qarjyflow.domain.CategoryStat
+import kz.qarjyflow.domain.Insight
+import kz.qarjyflow.domain.Insights
+import kz.qarjyflow.domain.model.Category
+import kz.qarjyflow.domain.MonthStat
+import kz.qarjyflow.domain.MonthlyAnalytics
 import kz.qarjyflow.domain.Summary
 import kz.qarjyflow.util.startOfMonth
 
@@ -25,6 +30,9 @@ sealed class AnalyticsUiState {
     data class Success(
         val stats: List<CategoryStat>,
         val summary: Summary,
+        val months: List<MonthStat>, // соңғы 6 ай (график үшін), кезең сүзгісіне тәуелді емес
+        val insights: List<Insight>,  // кеңестер (осы ай бойынша)
+        val previousByCategory: Map<Category, Double>, // өткен айдағы шығыс, салыстыру үшін (тек «Осы ай»)
         val currency: String
     ) : AnalyticsUiState()
 }
@@ -52,7 +60,16 @@ class AnalyticsViewModel(
         if (filtered.isEmpty()) {
             AnalyticsUiState.Empty
         } else {
-            AnalyticsUiState.Success(stats, Analytics.summary(filtered, currency, rateMap), currency)
+            AnalyticsUiState.Success(
+                stats = stats,
+                summary = Analytics.summary(filtered, currency, rateMap),
+                months = MonthlyAnalytics.lastMonths(transactions, currency, rateMap, months = 6, now = clock()),
+                insights = Insights.build(transactions, currency, rateMap, clock()),
+                previousByCategory = if (period == Period.THIS_MONTH) {
+                    Insights.previousMonthByCategory(transactions, currency, rateMap, clock())
+                } else emptyMap(),
+                currency = currency
+            )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AnalyticsUiState.Loading)
 

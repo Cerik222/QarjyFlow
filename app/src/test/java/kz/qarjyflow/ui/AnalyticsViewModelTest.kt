@@ -59,5 +59,7 @@ class AnalyticsViewModelTest {
         val state = vm.uiState.value as AnalyticsUiState.Success
         assertEquals(listOf(Category.HOUSING, Category.FOOD), state.stats.map { it.category })
         assertEquals(10_000.0, state.summary.expense, 0.001)
+        assertEquals(6, state.months.size)
+        assertEquals(1_000.0, state.months.last().expense, 0.001)
     }
 }

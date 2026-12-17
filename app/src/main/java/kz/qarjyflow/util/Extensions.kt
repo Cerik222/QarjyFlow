@@ -53,3 +53,15 @@ fun Long.startOfMonth(): Long = Calendar.getInstance().apply {
 /** Бағам ескі ме: соңғы жаңартудан бері [maxAgeMillis]-тен көп уақыт өтсе true. */
 fun Long.isOlderThan(maxAgeMillis: Long, now: Long = System.currentTimeMillis()): Boolean =
     now - this > maxAgeMillis
+
+/** Графикке арналған қысқа жазу: 950 -> "950", 12 500 -> "12.5k", 1 250 000 -> "1.3M" */
+fun Double.formatCompact(): String = when {
+    this >= 1_000_000 -> trimZero(this / 1_000_000) + "M"
+    this >= 1_000 -> trimZero(this / 1_000) + "k"
+    else -> roundToLong().toString()
+}
+
+private fun trimZero(value: Double): String {
+    val rounded = (value * 10).roundToLong() / 10.0
+    return if (rounded % 1.0 == 0.0) rounded.toLong().toString() else rounded.toString()
+}

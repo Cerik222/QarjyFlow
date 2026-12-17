@@ -91,4 +91,29 @@ class HomeViewModelTest {
         vm.undoDelete()
         assertEquals(listOf(item), repo.current)
     }
+
+    @Test
+    fun `this month summary ignores older transactions`() = runTest {
+        val now = 1_765_000_000_000L
+        val repo = FakeTransactionRepository(
+            listOf(
+                tx(1, 1_000.0, date = now),
+                tx(2, 5_000.0, date = 0L) // 1970 жыл
+            )
+        )
+        val vm = HomeViewModel(repo, FakeRatesRepository(TestData.rates()), FakeSettingsRepository(), clock = { now })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        val state = vm.uiState.value as HomeUiState.Success
+        assertEquals(1_000.0, state.thisMonth.expense, 0.001)
+        assertEquals(6_000.0, state.summary.expense, 0.001)
+    }
+
+    @Test
+    fun `clearAll removes everything`() = runTest {
+        val repo = FakeTransactionRepository(listOf(tx(1, 1.0), tx(2, 2.0)))
+        val vm = HomeViewModel(repo, FakeRatesRepository(TestData.rates()), FakeSettingsRepository())
+        vm.clearAll()
+        assertTrue(repo.current.isEmpty())
+    }
 }

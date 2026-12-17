@@ -51,4 +51,12 @@ class ExtensionsTest {
         assertTrue(0L.isOlderThan(maxAgeMillis = 10, now = 100))
         assertFalse(95L.isOlderThan(maxAgeMillis = 10, now = 100))
     }
+
+    @Test
+    fun `formatCompact shortens big numbers`() {
+        assertEquals("950", 950.0.formatCompact())
+        assertEquals("12.5k", 12_500.0.formatCompact())
+        assertEquals("350k", 350_000.0.formatCompact())
+        assertEquals("1.3M", 1_250_000.0.formatCompact())
+    }
 }
