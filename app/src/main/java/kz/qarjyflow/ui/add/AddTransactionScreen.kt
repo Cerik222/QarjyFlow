@@ -3,9 +3,12 @@ package kz.qarjyflow.ui.add
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,7 +20,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -45,6 +50,8 @@ import kz.qarjyflow.domain.model.TransactionType
 import kz.qarjyflow.ui.AppViewModelProvider
 import kz.qarjyflow.ui.components.DropdownField
 import kz.qarjyflow.ui.components.contentWidth
+import kz.qarjyflow.ui.components.color
+import kz.qarjyflow.ui.components.icon
 import kz.qarjyflow.ui.components.label
 import kz.qarjyflow.ui.theme.QarjyTheme
 
@@ -122,6 +129,7 @@ fun AddTransactionScreen(
                             { Text(stringResource(R.string.amount_error)) }
                         } else null,
                         singleLine = true,
+                        textStyle = MaterialTheme.typography.headlineSmall,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                         modifier = Modifier.weight(1.4f)
                     )
@@ -135,13 +143,11 @@ fun AddTransactionScreen(
                     )
                 }
 
-                DropdownField(
-                    label = stringResource(R.string.category),
+                Text(stringResource(R.string.category), style = MaterialTheme.typography.titleSmall)
+                CategoryGrid(
+                    categories = Category.forType(state.type),
                     selected = state.category,
-                    options = Category.forType(state.type),
-                    optionText = { it.label() },
-                    onSelect = onCategoryChange,
-                    modifier = Modifier.fillMaxWidth()
+                    onSelect = onCategoryChange
                 )
 
                 OutlinedTextField(
@@ -156,7 +162,9 @@ fun AddTransactionScreen(
                 Button(
                     onClick = onSave,
                     enabled = !state.isSaving,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
                 ) {
                     if (state.isSaving) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -165,6 +173,27 @@ fun AddTransactionScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Санаттар торы: иконкасы мен түсі бар чиптер — ашылмалы тізімнен түсініктірек. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryGrid(categories: List<Category>, selected: Category, onSelect: (Category) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        categories.forEach { category ->
+            FilterChip(
+                selected = category == selected,
+                onClick = { onSelect(category) },
+                label = { Text(category.label()) },
+                leadingIcon = {
+                    Icon(category.icon(), contentDescription = null, tint = category.color(), modifier = Modifier.size(18.dp))
+                }
+            )
         }
     }
 }

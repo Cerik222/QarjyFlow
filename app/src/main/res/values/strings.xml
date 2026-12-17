@@ -74,4 +74,78 @@
     <string name="cat_scholarship">Стипендия</string>
     <string name="cat_gift">Сыйлық</string>
     <string name="cat_other_income">Басқа кіріс</string>
+    <!-- Редизайн: басты экран -->
+    <string name="total_balance">Жалпы баланс</string>
+    <string name="this_month_title">Осы айда</string>
+    <string name="came_in">Келді</string>
+    <string name="went_out">Кетті</string>
+    <string name="spent_share">Келген ақшаның %1$s жұмсалды</string>
+    <string name="spent_over">Шығыс кірістен %1$s асып кетті</string>
+    <string name="today">Бүгін</string>
+    <string name="yesterday">Кеше</string>
+    <string name="swipe_hint">Жою үшін операцияны солға сырғытыңыз</string>
+    <string name="more_options">Қосымша</string>
+    <string name="clear_all">Барлық операцияны өшіру</string>
+    <string name="clear_all_title">Барлығын өшіру керек пе?</string>
+    <string name="clear_all_text">Барлық операция, соның ішінде мысал деректер де өшіріледі. Мұны қайтару мүмкін емес.</string>
+    <string name="cancel">Бас тарту</string>
+    <string name="confirm_delete">Өшіру</string>
+    <string name="currency_hint">Баланс осы валютада есептеледі</string>
+
+    <!-- Редизайн: аналитика -->
+    <string name="net_result">Қалдық</string>
+    <string name="savings_rate">Жинақ үлесі</string>
+    <string name="last_6_months">Соңғы 6 ай: кіріс пен шығыс</string>
+    <string name="structure_of_expenses">Шығыстың құрылымы</string>
+    <string name="total">Барлығы</string>
+
+    <!-- Редизайн: қосу және бағам -->
+    <string name="operation_type">Операция түрі</string>
+    <string name="rates_hint">1 бірлік валюта қанша %1$s тұрады</string>
+    <string name="offline_rates">Шамамен алынған бағам (интернетсіз). Нақты бағам үшін жаңартыңыз.</string>
+
+    <string-array name="months_short">
+        <item>Қаң</item>
+        <item>Ақп</item>
+        <item>Нау</item>
+        <item>Сәу</item>
+        <item>Мам</item>
+        <item>Мау</item>
+        <item>Шіл</item>
+        <item>Там</item>
+        <item>Қыр</item>
+        <item>Қаз</item>
+        <item>Қар</item>
+        <item>Жел</item>
+    </string-array>
+
+    <string-array name="months_full">
+        <item>қаңтар</item>
+        <item>ақпан</item>
+        <item>наурыз</item>
+        <item>сәуір</item>
+        <item>мамыр</item>
+        <item>маусым</item>
+        <item>шілде</item>
+        <item>тамыз</item>
+        <item>қыркүйек</item>
+        <item>қазан</item>
+        <item>қараша</item>
+        <item>желтоқсан</item>
+    </string-array>
+    <!-- Кеңестер -->
+    <string name="tips_title">Кеңестер</string>
+    <string name="insight_top_title">Ең көп шығын: %1$s</string>
+    <string name="insight_top_text">Осы айдағы шығыстың %1$s осы санатқа кетті (%2$s). Кеңес: ай басында бұл санатқа лимит қойып көріңіз.</string>
+    <string name="insight_growth_title">«%1$s» шығысы өсті</string>
+    <string name="insight_growth_text">Өткен аймен салыстырғанда +%1$s (қазір %2$s). Кеңес: соңғы сатып алуларды қарап, міндетті еместерін азайтыңыз.</string>
+    <string name="insight_over_title">Шығыс кірістен асып кетті</string>
+    <string name="insight_over_text">Бұл айда шығыс кірістен %1$s артық. Кеңес: ойын-сауық пен сауда шығысын уақытша қысқартыңыз.</string>
+    <string name="insight_savings_good_title">Жақсы нәтиже!</string>
+    <string name="insight_savings_good_text">Осы айда табыстың %1$s жиналды (%2$s). 20%%-дан жоғары — қаржы сарапшылары ұсынатын деңгей.</string>
+    <string name="insight_savings_low_title">Жинақ аз</string>
+    <string name="insight_savings_low_text">Осы айда табыстың тек %1$s жиналды. Кеңес: 50/30/20 ережесі — 50%% қажеттілікке, 30%% қалауға, 20%% жинаққа.</string>
+    <string name="insight_forecast_title">Ай соңына болжам</string>
+    <string name="insight_forecast_text">Күніне орта есеппен %1$s жұмсайсыз. Осылай жалғасса, ай соңында шығыс шамамен %2$s болады.</string>
+    <string name="vs_last_month">өткен айда %1$s</string>
 </resources>

@@ -15,6 +15,8 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import kz.qarjyflow.R
@@ -65,3 +67,56 @@ fun AppError.messageRes(): Int = when (this) {
 
 @Composable
 fun Category.label(): String = stringResource(labelRes())
+
+/** Әр санаттың өз түсі: диаграммада және иконкада бірдей болады. */
+fun Category.color(): Color = when (this) {
+    Category.FOOD -> Color(0xFFF2994A)
+    Category.TRANSPORT -> Color(0xFF2D9CDB)
+    Category.HOUSING -> Color(0xFF6C5CE7)
+    Category.HEALTH -> Color(0xFFEB5757)
+    Category.EDUCATION -> Color(0xFF00A3A3)
+    Category.ENTERTAINMENT -> Color(0xFFE056A0)
+    Category.SHOPPING -> Color(0xFFF2C94C)
+    Category.OTHER_EXPENSE -> Color(0xFF8D99AE)
+    Category.SALARY -> Color(0xFF27AE60)
+    Category.SCHOLARSHIP -> Color(0xFF219653)
+    Category.GIFT -> Color(0xFFBB6BD9)
+    Category.OTHER_INCOME -> Color(0xFF56CCF2)
+}
+
+/** Валюта атауы қазақша (белгісіз болса — тек код). */
+fun currencyName(code: String): String = when (code) {
+    "KZT" -> "Қазақстан теңгесі"
+    "USD" -> "АҚШ доллары"
+    "EUR" -> "Еуро"
+    "RUB" -> "Ресей рублі"
+    "CNY" -> "Қытай юані"
+    "GBP" -> "Фунт стерлинг"
+    "TRY" -> "Түрік лирасы"
+    "KGS" -> "Қырғыз сомы"
+    "UZS" -> "Өзбек сумы"
+    "AED" -> "БАӘ дирхамы"
+    "JPY" -> "Жапон иенасы"
+    "CHF" -> "Швейцар франкі"
+    "KRW" -> "Корей воны"
+    else -> code
+}
+
+/** Валюта белгісі: тізімде дөңгелек ішінде көрсетіледі. */
+fun currencySymbol(code: String): String = when (code) {
+    "KZT" -> "₸"
+    "USD" -> "$"
+    "EUR" -> "€"
+    "RUB" -> "₽"
+    "CNY", "JPY" -> "¥"
+    "GBP" -> "£"
+    "TRY" -> "₺"
+    "KRW" -> "₩"
+    else -> code.take(2)
+}
+
+@Composable
+fun monthShort(month: Int): String = stringArrayResource(R.array.months_short)[month]
+
+@Composable
+fun monthFull(month: Int): String = stringArrayResource(R.array.months_full)[month]

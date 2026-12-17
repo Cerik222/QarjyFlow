@@ -1,5 +1,6 @@
 package kz.qarjyflow.ui.rates
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -18,6 +22,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -53,6 +58,8 @@ import kz.qarjyflow.ui.components.DropdownField
 import kz.qarjyflow.ui.components.ErrorView
 import kz.qarjyflow.ui.components.LoadingView
 import kz.qarjyflow.ui.components.contentWidth
+import kz.qarjyflow.ui.components.currencyName
+import kz.qarjyflow.ui.components.currencySymbol
 import kz.qarjyflow.ui.components.messageRes
 import kz.qarjyflow.ui.theme.QarjyTheme
 import kz.qarjyflow.util.formatMoney
@@ -148,12 +155,13 @@ private fun RatesContent(
             item { ConverterCard(converter, onAmountChange, onFromChange, onToChange, onSwap) }
             item {
                 Text(
-                    text = stringResource(R.string.updated_at, state.updatedAtMillis.toDateTimeText()),
+                    text = if (state.updatedAtMillis == 0L) stringResource(R.string.offline_rates)
+                    else stringResource(R.string.updated_at, state.updatedAtMillis.toDateTimeText()),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
-            if (state.isStale) {
+            if (state.isStale && state.updatedAtMillis != 0L) {
                 item {
                     Row(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -189,14 +197,41 @@ private fun RatesContent(
                     )
                 }
             }
+            item {
+                Text(
+                    stringResource(R.string.rates_hint, state.mainCurrency),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, bottom = 4.dp)
+                )
+            }
             items(state.rows, key = { it.code }) { row ->
                 ListItem(
+                    leadingContent = {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                currencySymbol(row.code),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    },
                     headlineContent = { Text(row.code, fontWeight = FontWeight.SemiBold) },
+                    supportingContent = { Text(currencyName(row.code), maxLines = 1) },
                     trailingContent = {
-                        Text(stringResource(R.string.rate_row, row.code, row.valueInMain.formatMoney(state.mainCurrency)))
+                        Text(
+                            row.valueInMain.formatMoney(state.mainCurrency),
+                            style = MaterialTheme.typography.titleSmall
+                        )
                     }
                 )
-                HorizontalDivider()
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             }
         }
     }
@@ -213,7 +248,9 @@ private fun ConverterCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(16.dp),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.converter), style = MaterialTheme.typography.titleMedium)
@@ -230,7 +267,7 @@ private fun ConverterCard(
                     label = stringResource(R.string.from),
                     selected = state.from,
                     options = Currencies.supported,
-                    optionText = { it },
+                    optionText = { "${currencySymbol(it)} $it" },
                     onSelect = onFromChange,
                     modifier = Modifier.weight(1f)
                 )
@@ -241,7 +278,7 @@ private fun ConverterCard(
                     label = stringResource(R.string.to),
                     selected = state.to,
                     options = Currencies.supported,
-                    optionText = { it },
+                    optionText = { "${currencySymbol(it)} $it" },
                     onSelect = onToChange,
                     modifier = Modifier.weight(1f)
                 )
