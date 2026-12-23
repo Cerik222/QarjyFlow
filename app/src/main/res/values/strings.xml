@@ -148,4 +148,6 @@
     <string name="insight_forecast_title">Ай соңына болжам</string>
     <string name="insight_forecast_text">Күніне орта есеппен %1$s жұмсайсыз. Осылай жалғасса, ай соңында шығыс шамамен %2$s болады.</string>
     <string name="vs_last_month">өткен айда %1$s</string>
+    <string name="date_label">Күні: %1$s</string>
+    <string name="ok">Таңдау</string>
 </resources>

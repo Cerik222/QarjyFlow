@@ -68,4 +68,27 @@ class AddTransactionViewModelTest {
         assertEquals(777L, t.dateMillis)
         assertTrue(saved.isCompleted)
     }
+
+    @Test
+    fun `default date is today and selected date is saved`() = runTest {
+        assertEquals(777L, vm.state.value.dateMillis)
+
+        val vmLater = AddTransactionViewModel(repo, FakeSettingsRepository(), clock = { 1_800_000_000_000L })
+        // 2026-12-01 00:00 UTC — DatePicker осылай береді
+        vmLater.onDateSelected(1_796_083_200_000L)
+        val picked = java.util.Calendar.getInstance().apply { timeInMillis = vmLater.state.value.dateMillis }
+        assertEquals(2026, picked.get(java.util.Calendar.YEAR))
+        assertEquals(java.util.Calendar.DECEMBER, picked.get(java.util.Calendar.MONTH))
+        assertEquals(1, picked.get(java.util.Calendar.DAY_OF_MONTH))
+
+        vmLater.onAmountChange("500")
+        vmLater.save()
+        assertEquals(vmLater.state.value.dateMillis, repo.current.single().dateMillis)
+    }
+
+    @Test
+    fun `future date is not allowed`() {
+        vm.onDateSelected(1_900_000_000_000L)
+        assertEquals(777L, vm.state.value.dateMillis)
+    }
 }

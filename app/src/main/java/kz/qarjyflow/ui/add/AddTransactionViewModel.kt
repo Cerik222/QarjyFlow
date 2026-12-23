@@ -16,6 +16,8 @@ import kz.qarjyflow.domain.model.Category
 import kz.qarjyflow.domain.model.Transaction
 import kz.qarjyflow.domain.model.TransactionType
 import kz.qarjyflow.util.toAmountOrNull
+import java.util.Calendar
+import java.util.TimeZone
 
 /** Форманың күйі. Экран осыны көрсетеді, өзгерісті ViewModel-ге жібереді (бір бағытты ағын). */
 data class AddFormState(
@@ -24,6 +26,7 @@ data class AddFormState(
     val type: TransactionType = TransactionType.EXPENSE,
     val category: Category = Category.FOOD,
     val note: String = "",
+    val dateMillis: Long = 0L, // операция күні (әдепкі — бүгін)
     val showAmountError: Boolean = false,
     val isSaving: Boolean = false
 )
@@ -34,7 +37,9 @@ class AddTransactionViewModel(
     private val clock: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(AddFormState(currency = settingsRepository.mainCurrency.value))
+    private val _state = MutableStateFlow(
+        AddFormState(currency = settingsRepository.mainCurrency.value, dateMillis = clock())
+    )
     val state: StateFlow<AddFormState> = _state.asStateFlow()
 
     /** Сақталғанда экран артқа қайтуы үшін бір реттік оқиға. */
@@ -56,6 +61,20 @@ class AddTransactionViewModel(
 
     fun onNoteChange(note: String) = _state.update { it.copy(note = note.take(MAX_NOTE_LENGTH)) }
 
+    /**
+     * DatePicker күнді UTC бойынша түн ортасы ретінде береді.
+     * Сағат белдеуіне байланысты күн ауысып кетпеуі үшін жыл/ай/күнді алып,
+     * жергілікті уақыт бойынша сол күннің 12:00-іне қоямыз. Болашақ күнді қабылдамаймыз.
+     */
+    fun onDateSelected(utcMillis: Long) {
+        val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMillis }
+        val local = Calendar.getInstance().apply {
+            clear()
+            set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH), 12, 0)
+        }.timeInMillis
+        _state.update { it.copy(dateMillis = minOf(local, clock())) }
+    }
+
     fun save() {
         val form = _state.value
         if (form.isSaving) return // батырманы екі рет басудан қорғау
@@ -75,7 +94,7 @@ class AddTransactionViewModel(
                     type = form.type,
                     category = form.category,
                     note = form.note.trim(),
-                    dateMillis = clock()
+                    dateMillis = form.dateMillis
                 )
             )
             _state.update { it.copy(isSaving = false) }

@@ -2,6 +2,19 @@ package kz.qarjyflow.ui.add
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kz.qarjyflow.util.toDateText
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -75,6 +88,7 @@ fun AddTransactionRoute(
         onTypeChange = viewModel::onTypeChange,
         onCategoryChange = viewModel::onCategoryChange,
         onNoteChange = viewModel::onNoteChange,
+        onDateSelected = viewModel::onDateSelected,
         onSave = viewModel::save
     )
 }
@@ -89,8 +103,21 @@ fun AddTransactionScreen(
     onTypeChange: (TransactionType) -> Unit,
     onCategoryChange: (Category) -> Unit,
     onNoteChange: (String) -> Unit,
+    onDateSelected: (Long) -> Unit,
     onSave: () -> Unit
 ) {
+    var showDatePicker by remember { mutableStateOf(false) }
+    if (showDatePicker) {
+        TransactionDatePicker(
+            initialMillis = state.dateMillis,
+            onConfirm = { millis ->
+                onDateSelected(millis)
+                showDatePicker = false
+            },
+            onDismiss = { showDatePicker = false }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -150,6 +177,16 @@ fun AddTransactionScreen(
                     onSelect = onCategoryChange
                 )
 
+                // Күн: батырманы басқанда күнтізбе ашылады
+                OutlinedButton(
+                    onClick = { showDatePicker = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.CalendarMonth, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.date_label, state.dateMillis.toDateText()))
+                }
+
                 OutlinedTextField(
                     value = state.note,
                     onValueChange = onNoteChange,
@@ -174,6 +211,32 @@ fun AddTransactionScreen(
                 }
             }
         }
+    }
+}
+
+/** Material 3 күнтізбесі. Болашақ күндерді таңдауға болмайды. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TransactionDatePicker(initialMillis: Long, onConfirm: (Long) -> Unit, onDismiss: () -> Unit) {
+    val pickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialMillis,
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                utcTimeMillis <= System.currentTimeMillis()
+        }
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = { pickerState.selectedDateMillis?.let(onConfirm) ?: onDismiss() }) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
+    ) {
+        DatePicker(state = pickerState)
     }
 }
 
@@ -225,7 +288,7 @@ private fun AddTransactionPreview() {
         AddTransactionScreen(
             state = AddFormState(amountText = "abc", currency = "KZT", showAmountError = true),
             onBack = {}, onAmountChange = {}, onCurrencyChange = {}, onTypeChange = {},
-            onCategoryChange = {}, onNoteChange = {}, onSave = {}
+            onCategoryChange = {}, onNoteChange = {}, onDateSelected = {}, onSave = {}
         )
     }
 }
