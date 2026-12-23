@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.TimeZone
 
 class ExtensionsTest {
 
@@ -50,6 +51,23 @@ class ExtensionsTest {
     fun `isOlderThan compares with now`() {
         assertTrue(0L.isOlderThan(maxAgeMillis = 10, now = 100))
         assertFalse(95L.isOlderThan(maxAgeMillis = 10, now = 100))
+    }
+
+    @Test
+    fun `toPickerUtcMillis keeps local date at night`() {
+        // 23.12.2026 02:00 (UTC+5) — UTC бойынша әлі 22.12.2026 21:00
+        val night = 1_797_973_200_000L
+        // 23.12.2026 00:00 UTC
+        assertEquals(1_797_984_000_000L, night.toPickerUtcMillis(TimeZone.getTimeZone("GMT+05:00")))
+    }
+
+    @Test
+    fun `toPickerUtcMillis in UTC zone returns start of the same day`() {
+        val utc = TimeZone.getTimeZone("UTC")
+        // 22.12.2026 21:00 UTC -> 22.12.2026 00:00 UTC
+        assertEquals(1_797_897_600_000L, 1_797_973_200_000L.toPickerUtcMillis(utc))
+        // Күннің басы өзгермейді
+        assertEquals(1_797_984_000_000L, 1_797_984_000_000L.toPickerUtcMillis(utc))
     }
 
     @Test

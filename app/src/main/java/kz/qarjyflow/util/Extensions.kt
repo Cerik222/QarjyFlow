@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.math.roundToLong
 
 /** Екі таңбаға дейін дөңгелектеу: 10.456 -> 10.46 */
@@ -49,6 +50,18 @@ fun Long.startOfMonth(): Long = Calendar.getInstance().apply {
     set(Calendar.SECOND, 0)
     set(Calendar.MILLISECOND, 0)
 }.timeInMillis
+
+/**
+ * DatePicker күнді UTC бойынша 00:00 деп түсінеді. Сондықтан [zone] белдеуіндегі
+ * күнтізбелік күнді алып, сол күннің UTC бойынша басын қайтарамыз.
+ */
+fun Long.toPickerUtcMillis(zone: TimeZone = TimeZone.getDefault()): Long {
+    val local = Calendar.getInstance(zone).apply { timeInMillis = this@toPickerUtcMillis }
+    return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+        clear()
+        set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH))
+    }.timeInMillis
+}
 
 /** Бағам ескі ме: соңғы жаңартудан бері [maxAgeMillis]-тен көп уақыт өтсе true. */
 fun Long.isOlderThan(maxAgeMillis: Long, now: Long = System.currentTimeMillis()): Boolean =

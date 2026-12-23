@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kz.qarjyflow.util.toDateText
+import kz.qarjyflow.util.toPickerUtcMillis
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -219,10 +220,10 @@ fun AddTransactionScreen(
 @Composable
 private fun TransactionDatePicker(initialMillis: Long, onConfirm: (Long) -> Unit, onDismiss: () -> Unit) {
     val pickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initialMillis,
+        initialSelectedDateMillis = initialMillis.toPickerUtcMillis(),
         selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                utcTimeMillis <= System.currentTimeMillis()
+                utcTimeMillis <= System.currentTimeMillis().toPickerUtcMillis()
         }
     )
     DatePickerDialog(
