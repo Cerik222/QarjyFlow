@@ -20,6 +20,9 @@
     <string name="empty_transactions_text">Алғашқы кірісіңізді не шығысыңызды «+» батырмасымен қосыңыз.</string>
     <string name="skipped_warning">%1$d операцияның бағамы жоқ, олар балансқа кірмеді. Интернетке қосылып, бағамды жаңартыңыз.</string>
     <string name="recent_operations">Операциялар</string>
+    <string name="search_transactions">Іздеу: ескертпе не санат</string>
+    <string name="search_clear">Іздеуді тазалау</string>
+    <string name="search_nothing_found">Ештеңе табылмады</string>
 
     <!-- Қосу экраны -->
     <string name="amount">Сома</string>

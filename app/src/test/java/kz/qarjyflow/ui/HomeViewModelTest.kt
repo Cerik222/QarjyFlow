@@ -4,8 +4,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kz.qarjyflow.MainDispatcherRule
+import kz.qarjyflow.domain.model.Category
 import kz.qarjyflow.domain.model.TransactionType
 import kz.qarjyflow.fake.FakeRatesRepository
 import kz.qarjyflow.fake.FakeSettingsRepository
@@ -107,6 +109,30 @@ class HomeViewModelTest {
         val state = vm.uiState.value as HomeUiState.Success
         assertEquals(1_000.0, state.thisMonth.expense, 0.001)
         assertEquals(6_000.0, state.summary.expense, 0.001)
+    }
+
+    @Test
+    fun `search filters list but not summary`() = runTest {
+        val coffee = tx(1, 1_000.0, category = Category.FOOD).copy(note = "Кофе")
+        val bus = tx(2, 500.0, category = Category.TRANSPORT)
+        val vm = HomeViewModel(
+            FakeTransactionRepository(listOf(coffee, bus)),
+            FakeRatesRepository(TestData.rates()),
+            FakeSettingsRepository(),
+            categoryLabel = { if (it == Category.TRANSPORT) "Көлік" else "Тамақ" }
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        fun state() = vm.uiState.value as HomeUiState.Success
+        assertEquals(setOf(coffee, bus), state().transactions.toSet())
+
+        vm.onQueryChange("көлік")
+        advanceTimeBy(400)
+        assertEquals(listOf(bus), state().transactions)
+        assertEquals(1_500.0, state().summary.expense, 0.001)
+
+        vm.onQueryChange("")
+        advanceTimeBy(1)
+        assertEquals(setOf(coffee, bus), state().transactions.toSet())
     }
 
     @Test

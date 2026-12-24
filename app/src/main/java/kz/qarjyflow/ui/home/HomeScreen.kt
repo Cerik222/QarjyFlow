@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Delete
@@ -35,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -99,6 +102,7 @@ fun HomeRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val mainCurrency by viewModel.mainCurrency.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val deletedText = stringResource(R.string.deleted)
     val undoText = stringResource(R.string.undo)
@@ -122,6 +126,8 @@ fun HomeRoute(
     HomeScreen(
         state = state,
         mainCurrency = mainCurrency,
+        query = query,
+        onQueryChange = viewModel::onQueryChange,
         snackbarHostState = snackbarHostState,
         onAddClick = onAddClick,
         onDelete = viewModel::delete,
@@ -135,6 +141,8 @@ fun HomeRoute(
 fun HomeScreen(
     state: HomeUiState,
     mainCurrency: String,
+    query: String,
+    onQueryChange: (String) -> Unit,
     snackbarHostState: SnackbarHostState,
     onAddClick: () -> Unit,
     onDelete: (Transaction) -> Unit,
@@ -209,14 +217,19 @@ fun HomeScreen(
                     text = stringResource(R.string.empty_transactions_text),
                     modifier = Modifier.contentWidth()
                 )
-                is HomeUiState.Success -> HomeContent(state, onDelete)
+                is HomeUiState.Success -> HomeContent(state, query, onQueryChange, onDelete)
             }
         }
     }
 }
 
 @Composable
-private fun HomeContent(state: HomeUiState.Success, onDelete: (Transaction) -> Unit) {
+private fun HomeContent(
+    state: HomeUiState.Success,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onDelete: (Transaction) -> Unit
+) {
     // Операцияларды күн бойынша топтаймыз: «Бүгін», «Кеше», «12 желтоқсан»
     val groups = remember(state.transactions) { state.transactions.groupBy { dayKey(it.dateMillis) } }
 
@@ -247,6 +260,18 @@ private fun HomeContent(state: HomeUiState.Success, onDelete: (Transaction) -> U
             }
         }
 
+        item(key = "search") { SearchField(query, onQueryChange) }
+
+        if (state.transactions.isEmpty()) {
+            item {
+                Text(
+                    stringResource(R.string.search_nothing_found),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
         groups.forEach { (day, dayItems) ->
             item(key = "day_$day") { DayHeader(dayItems.first().dateMillis) }
             // key: элемент жойылғанда Compose қай жол екенін дұрыс біледі
@@ -255,6 +280,28 @@ private fun HomeContent(state: HomeUiState.Success, onDelete: (Transaction) -> U
             }
         }
     }
+}
+
+/** Іздеу өрісі: мәтін бар кезде тазалау батырмасы шығады. */
+@Composable
+private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        trailingIcon = if (query.isNotEmpty()) {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.search_clear))
+                }
+            }
+        } else null,
+        placeholder = { Text(stringResource(R.string.search_transactions)) },
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    )
 }
 
 /** Жоғарғы градиентті карточка: жалпы баланс және осы айда келген/кеткен ақша. */
@@ -500,6 +547,7 @@ private fun HomeScreenPreview() {
                 mainCurrency = "KZT"
             ),
             mainCurrency = "KZT",
+            query = "", onQueryChange = {},
             snackbarHostState = SnackbarHostState(),
             onAddClick = {}, onDelete = {}, onCurrencyChange = {}, onClearAll = {}
         )
@@ -510,6 +558,6 @@ private fun HomeScreenPreview() {
 @Composable
 private fun HomeEmptyPreview() {
     QarjyTheme {
-        HomeScreen(HomeUiState.Empty("KZT"), "KZT", SnackbarHostState(), {}, {}, {}, {})
+        HomeScreen(HomeUiState.Empty("KZT"), "KZT", "", {}, SnackbarHostState(), {}, {}, {}, {})
     }
 }

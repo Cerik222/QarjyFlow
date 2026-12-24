@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kz.qarjyflow.QarjyApp
 import kz.qarjyflow.ui.add.AddTransactionViewModel
 import kz.qarjyflow.ui.analytics.AnalyticsViewModel
+import kz.qarjyflow.ui.components.labelRes
 import kz.qarjyflow.ui.home.HomeViewModel
 import kz.qarjyflow.ui.rates.RatesViewModel
 
@@ -17,8 +18,14 @@ import kz.qarjyflow.ui.rates.RatesViewModel
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
-            val c = qarjyApp().container
-            HomeViewModel(c.transactionRepository, c.ratesRepository, c.settingsRepository)
+            val app = qarjyApp()
+            val c = app.container
+            HomeViewModel(
+                c.transactionRepository,
+                c.ratesRepository,
+                c.settingsRepository,
+                categoryLabel = { app.getString(it.labelRes()) }
+            )
         }
         initializer {
             val c = qarjyApp().container
